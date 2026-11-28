@@ -19,12 +19,15 @@ const DAILY = numEnv(env.FREE_DAILY_LIMIT, 20);           // ujumbe wa AI kwa si
 const STT_DAILY = numEnv(env.FREE_STT_DAILY_LIMIT, 60);   // maombi ya kusikia sauti kwa siku
 const TTS_DAILY = numEnv(env.FREE_TTS_DAILY_LIMIT, 250);  // sentensi za sauti ya Zuri kwa siku
 
+const SUPPORT_EMAIL = (env.SUPPORT_EMAIL || 'payetdimit3@gmail.com').trim();
+const DEFAULT_ORIGINS = 'https://gamehubdownload2.vercel.app,*';
+
 const SB = (env.SUPABASE_URL || '').trim().replace(/\/+$/, '');
 const SB_ANON = (env.SUPABASE_PUBLISHABLE_KEY || env.SUPABASE_ANON_KEY || '').trim();
 const SB_SVC = (env.SUPABASE_SECRET_KEY || env.SUPABASE_SERVICE_KEY || '').trim();
 const DEV = env.DEV_MODE === '1';
 
-const ORIGINS = (env.ALLOWED_ORIGINS || '*')
+const ORIGINS = (env.ALLOWED_ORIGINS || DEFAULT_ORIGINS)
   .split(',')
   .map(s => s.trim().replace(/\/+$/, ''))
   .filter(Boolean);
@@ -487,6 +490,7 @@ async function report(req, res, user) {
   const rec = {
     at: new Date().toISOString(),
     user: user ? user.id : null,
+    support_email: SUPPORT_EMAIL,
     reason: String(b.reason || '').slice(0, 80),
     text: String(b.text || '').slice(0, 4000)
   };
@@ -509,7 +513,7 @@ async function report(req, res, user) {
     }
   } catch (_) {}
 
-  return json(res, 200, { ok: true });
+  return json(res, 200, { ok: true, support_email: SUPPORT_EMAIL });
 }
 
 async function deleteAccount(req, res, user) {
@@ -538,7 +542,7 @@ async function deleteAccount(req, res, user) {
 
     return json(res, 200, { ok: true });
   } catch (_) {
-    return json(res, 500, { error: 'Imeshindwa kufuta akaunti. Wasiliana nasi.' });
+    return json(res, 500, { error: `Imeshindwa kufuta akaunti. Wasiliana nasi kupitia ${SUPPORT_EMAIL}.` });
   }
 }
 
@@ -560,7 +564,13 @@ http.createServer(async (req, res) => {
 
   try {
     if (url === '/' && req.method === 'GET') {
-      return json(res, 200, { service: 'Zuri Gateway', status: 'running', health: '/health' });
+      return json(res, 200, {
+        service: 'Zuri Gateway',
+        status: 'running',
+        support_email: SUPPORT_EMAIL,
+        supabase_configured: Boolean(SB && SB_ANON && SB_SVC),
+        health: '/health'
+      });
     }
 
     if (url === '/health' && req.method === 'GET') {
@@ -568,6 +578,8 @@ http.createServer(async (req, res) => {
         ok: true,
         providers: providers.map(p => p.id),
         db: useDB(),
+        supabase_configured: Boolean(SB && SB_ANON && SB_SVC),
+        support_email: SUPPORT_EMAIL,
         dev: DEV
       });
     }
@@ -590,6 +602,7 @@ http.createServer(async (req, res) => {
         return json(res, 200, {
           day: today(),
           email: user.email,
+          support_email: SUPPORT_EMAIL,
           chat: { used: u.chat, limit: DAILY },
           stt: { used: u.stt, limit: STT_DAILY },
           tts: { used: u.tts, limit: TTS_DAILY }
@@ -607,6 +620,6 @@ http.createServer(async (req, res) => {
   }
 }).listen(PORT, () => {
   console.log(
-    `Zuri Gateway iko hewani kwenye port ${PORT} • AI: ${providers.map(p => p.id).join(', ') || 'hakuna'} • DB: ${useDB() ? 'Supabase' : 'kumbukumbu (majaribio)'}`
+    `Zuri Gateway iko hewani kwenye port ${PORT} • Support: ${SUPPORT_EMAIL} • AI: ${providers.map(p => p.id).join(', ') || 'hakuna'} • DB: ${useDB() ? 'Supabase' : 'kumbukumbu (majaribio)'}`
   );
 });
