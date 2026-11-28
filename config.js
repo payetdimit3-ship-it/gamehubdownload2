@@ -10,7 +10,7 @@
   const rawConfig = {
     APP_NAME: 'Zuri',
     OWNER: 'LIFEISGAMETZ',
-    SUPPORT_EMAIL: '', // Weka barua pepe yako ya msaada, mfano: msaada@lifeisgamestore.online
+    SUPPORT_EMAIL: 'payetdimit3@gmail.com', // barua pepe ya msaada ya LIFEISGAMETZ
     API_BASE: 'https://gamehubdownload2.onrender.com', // Anwani ya seva yako ya Render (bila / mwishoni)
     SUPABASE_URL: 'https://vpngcncznjrbqqnmdpfr.supabase.co/auth/v1/callback', // Badilisha herufi za mwisho zifanane na Project URL yako kamili
     SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_t-ThkfQum0URPOUOpMpspA_dqAmfEb3'
