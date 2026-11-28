@@ -5,6 +5,6 @@ window.ZURI_CONFIG = {
   OWNER: 'LIFEISGAMETZ',
   SUPPORT_EMAIL: '',          // barua pepe ya msaada, mfano: msaada@jina.com
   API_BASE: '',               // anwani ya seva, mfano: https://zuri-gateway.onrender.com
-  SUPABASE_URL: '',           // mfano: https://abcdxyz.supabase.co
-  SUPABASE_ANON_KEY: ''       // anon (public) key tu. USIWEKE service key hapa
+  SUPABASE_URL: '',            // mfano: https://abcdxyz.supabase.co
+  SUPABASE_PUBLISHABLE_KEY: '' // sb_publishable_... (au anon key ya zamani). USIWEKE secret/service key hapa
 };
