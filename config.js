@@ -1,31 +1,10 @@
-'use strict';
-/* Zuri — mipangilio ya mmiliki (config.js).
-   Hariri mara moja, kisha pakia faili hili pamoja na kurasa za tovuti yako.
-   Acha API_BASE tupu ('') kama hujaweka seva bado.
-   ONYO: Kamwe usiweke SUPABASE_SECRET_KEY (sb_secret_...) kwenye faili hili! */
-
-(function () {
-  const cleanUrl = (url) => String(url || '').trim().replace(/\/+$/, '');
-
-  const rawConfig = {
-    APP_NAME: 'Zuri',
-    OWNER: 'LIFEISGAMETZ',
-    SUPPORT_EMAIL: 'payetdimit3@gmail.com', // barua pepe ya msaada ya LIFEISGAMETZ
-    API_BASE: 'https://gamehubdownload2.onrender.com', // Anwani ya seva yako ya Render (bila / mwishoni)
-    SUPABASE_URL: 'https://vpngcncznjrbqqnmdpfr.supabase.co/auth/v1/callback', // Badilisha herufi za mwisho zifanane na Project URL yako kamili
-    SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_t-ThkfQum0URPOUOpMpspA_dqAmfEb3'
-  };
-
-  // Ulinzi: zuia secret key kutumika kimakosa kwenye kivinjari
-  if (rawConfig.SUPABASE_PUBLISHABLE_KEY.startsWith('sb_secret_')) {
-    console.error('[ZURI_CONFIG] KOSA LA USALAMA: Umeweka secret key badala ya publishable key!');
-    rawConfig.SUPABASE_PUBLISHABLE_KEY = '';
-  }
-
-  window.ZURI_CONFIG = Object.freeze({
-    ...rawConfig,
-    API_BASE: cleanUrl(rawConfig.API_BASE),
-    SUPABASE_URL: cleanUrl(rawConfig.SUPABASE_URL),
-    SUPABASE_PUBLISHABLE_KEY: String(rawConfig.SUPABASE_PUBLISHABLE_KEY || '').trim()
-  });
-})();
+/* Zuri — mipangilio ya mmiliki. Hariri mara moja, kisha upload faili hili pamoja na kurasa.
+   Acha API_BASE tupu kama hujaweka seva bado (app itafanya kazi na keys za mtumiaji mwenyewe). */
+window.ZURI_CONFIG = {
+  APP_NAME: 'Zuri',
+  OWNER: 'LIFEISGAMETZ',
+  SUPPORT_EMAIL: 'payetdimit3@gmail.com', // barua pepe ya msaada (inaonekana hadharani kwenye app); badilisha ukitaka
+  API_BASE: 'https://gamehubdownload2.onrender.com', // anwani ya seva yako ya Render (bila / mwishoni)
+  SUPABASE_URL: 'https://vpngcncznjrbqqnmdpfr.supabase.co', // Project URL ya Supabase
+  SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_t-ThkfQum0URPOUOpMpspA_dqAmfEb3' // sb_publishable_... (au anon key ya zamani). USIWEKE secret/service key hapa
+};
