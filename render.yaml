@@ -1,0 +1,50 @@
+# Render Blueprint: New + → Blueprint → chagua repo hii. Render itakuuliza vigezo vya siri (sync: false).
+services:
+  - type: web
+    name: zuri-gateway
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      # --- Supabase ---
+      - key: SUPABASE_URL
+        value: https://vpngcncznjrbqqnmdpfr.supabase.co
+      - key: SUPABASE_PUBLISHABLE_KEY
+        value: sb_publishable_t-ThkfQum0URPOUOpMpspA_dqAmfEb3
+      - key: SUPABASE_SECRET_KEY
+        sync: false
+      # --- Kikomo kwa mtumiaji kwa siku ---
+      - key: FREE_DAILY_LIMIT
+        value: "20"
+      - key: FREE_STT_DAILY_LIMIT
+        value: "60"
+      - key: FREE_TTS_DAILY_LIMIT
+        value: "250"
+      # --- Tovuti inayoruhusiwa (badilisha ikiwa anwani yako ni nyingine) ---
+      - key: ALLOWED_ORIGINS
+        value: https://gamehubdownload2.vercel.app
+      # --- AI zako (weka zile ulizonazo; acha tupu zisizo na key) ---
+      - key: GROQ_API_KEY
+        sync: false
+      - key: CEREBRAS_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: DEEPSEEK_API_KEY
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: MISTRAL_API_KEY
+        sync: false
+      # --- Sauti ya Zuri (hiari): ElevenLabs ndiyo ya kwanza ikiwekwa ---
+      - key: ELEVENLABS_API_KEY
+        sync: false
+      - key: ELEVENLABS_VOICE_ID
+        sync: false
+      - key: SUPPORT_EMAIL
+        sync: false
