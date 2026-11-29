@@ -1,35 +1,47 @@
 # ============================================================
-# ZURI: VIGEZO VYA RENDER
-# Render -> huduma yako -> Environment -> "Add from .env" -> bandika -> Save
-# Jaza keys halisi kwenye nakala yako tu. USIPAKIE faili lenye keys kwenye GitHub.
-# Mistari ya AI usiyo na key: ifute kabisa (usiache "=" tupu).
+# ZURI — VIGEZO VYA RENDER (nakili, jaza, kisha bandika)
+# Render → huduma yako → Environment → "Add from .env" → bandika yote → Save
+#
+# MUHIMU: Jaza keys halisi kwenye nakala yako ya simu/kompyuta TU, kisha ibandike Render.
+#         USIPAKIE faili hili lenye keys halisi kwenye GitHub.
+# Mistari isiyo na key: ifute au iache (tupu haina madhara).
 # ============================================================
 
-# Supabase (SECRET key ndiyo unayojaza)
+# --- Supabase (tayari zimejazwa; SECRET ndiyo unayoijaza) ---
 SUPABASE_URL=https://vpngcncznjrbqqnmdpfr.supabase.co
 SUPABASE_PUBLISHABLE_KEY=sb_publishable_t-ThkfQum0URPOUOpMpspA_dqAmfEb3
-SUPABASE_SECRET_KEY=BANDIKA_SECRET_KEY_HAPA
+SUPABASE_SECRET_KEY=BANDIKA_SECRET_KEY_YAKO_HAPA   # Supabase → Project Settings → API Keys → Secret key (sb_secret_...)
 
-# Tovuti inayoruhusiwa (bila / mwishoni)
+# --- Tovuti inayoruhusiwa (badilisha ikiwa ni nyingine; bila "/" mwishoni) ---
 ALLOWED_ORIGINS=https://gamehubdownload2.vercel.app
 
-# Kikomo kwa mtumiaji kwa siku
+# --- Kikomo kwa kila mtumiaji kwa siku ---
 FREE_DAILY_LIMIT=20
 FREE_STT_DAILY_LIMIT=60
 FREE_TTS_DAILY_LIMIT=250
 
-# Barua pepe ya msaada
-SUPPORT_EMAIL=payetdimit3@gmail.com
+# --- AI zako: bandika key mbele ya "=" (acha mstari ukiwa huna key) ---
+GROQ_API_KEY=                 # console.groq.com/keys  (pia inasikia sauti: weka hii kwanza)
+CEREBRAS_API_KEY=             # cloud.cerebras.ai
+GEMINI_API_KEY=               # aistudio.google.com/apikey  (pia sauti ya Zuri)
+OPENROUTER_API_KEY=           # openrouter.ai/keys
+DEEPSEEK_API_KEY=             # platform.deepseek.com/api_keys
+OPENAI_API_KEY=               # platform.openai.com/api-keys  (pia sauti ya Zuri)
+MISTRAL_API_KEY=              # console.mistral.ai/api-keys
+NVIDIA_API_KEY=               # build.nvidia.com
+SAMBANOVA_API_KEY=            # cloud.sambanova.ai
+TOGETHER_API_KEY=             # api.together.ai/settings/api-keys
+XAI_API_KEY=                  # console.x.ai
 
-# AI: weka keys ulizonazo tu (angalau GROQ). Zinapatikana: console.groq.com/keys, aistudio.google.com/apikey, platform.openai.com/api-keys, openrouter.ai/keys, cloud.cerebras.ai
-GROQ_API_KEY=BANDIKA_KEY_HAPA
-GEMINI_API_KEY=BANDIKA_KEY_HAPA
-OPENAI_API_KEY=BANDIKA_KEY_HAPA
-CEREBRAS_API_KEY=BANDIKA_KEY_HAPA
-OPENROUTER_API_KEY=BANDIKA_KEY_HAPA
-DEEPSEEK_API_KEY=BANDIKA_KEY_HAPA
-MISTRAL_API_KEY=BANDIKA_KEY_HAPA
+# --- Sauti ya Zuri bora (hiari). Ikiwekwa, ndiyo ya kwanza kutumika ---
+ELEVENLABS_API_KEY=
+ELEVENLABS_VOICE_ID=
 
-# Sauti bora ya Zuri (hiari). Ikiwekwa, ndiyo ya kwanza kutumika
-# ELEVENLABS_API_KEY=
-# ELEVENLABS_VOICE_ID=
+# --- Mpangilio wa AI (hiari): AI ipi ijaribiwe kwanza ---
+# PROVIDER_ORDER=groq,cerebras,gemini,openai
+
+# --- Hiari: kuzuia seva ya bure kulala (inatumia saa za mwezi za Render) ---
+# KEEP_AWAKE=1
+
+# --- Barua pepe ya msaada (inaonyeshwa kwenye ukurasa wa seva) ---
+SUPPORT_EMAIL=

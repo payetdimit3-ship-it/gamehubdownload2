@@ -5,19 +5,14 @@ const http = require('http');
 const fs = require('fs');
 const { Readable } = require('stream');
 const env = process.env;
-// Safisha vigezo: ondoa maoni ya " # ...", alama za nukuu na nafasi (makosa ya kawaida wakati wa kubandika kwenye Render)
-const CLEAN = /^(SUPABASE_|.+_API_KEY$|.+_URL$|.+_MODEL$|ELEVENLABS_|ALLOWED_ORIGINS$|FREE_|SUPPORT_EMAIL$|PROVIDER_ORDER$|DEV_MODE$|KEEP_AWAKE$|TTS_|GEMINI_)/;
-Object.keys(env).forEach(k => { if (CLEAN.test(k)) env[k] = String(env[k]).replace(/\s+#.*$/, '').replace(/^#.*$/, '').trim().replace(/^["'](.*)["']$/, '$1').trim(); });
 
 const PORT = Number(env.PORT) || 8787;
 const DAILY = Number(env.FREE_DAILY_LIMIT) || 20;        // ujumbe wa AI kwa siku kwa kila mtumiaji
 const STT_DAILY = Number(env.FREE_STT_DAILY_LIMIT) || 60; // maombi ya kusikia sauti kwa siku
 const TTS_DAILY = Number(env.FREE_TTS_DAILY_LIMIT) || 250; // sentensi za sauti ya Zuri kwa siku
-const pick = names => { for (const n of names) if (env[n]) return env[n]; return ''; };
-const SB = pick(['SUPABASE_URL']).replace(/\/$/, '');
-const SB_ANON = pick(['SUPABASE_PUBLISHABLE_KEY', 'SUPABASE_ANON_KEY', 'SUPABASE_KEY']);
-const SB_SVC = pick(['SUPABASE_SECRET_KEY', 'SUPABASE_SERVICE_ROLE_KEY', 'SUPABASE_SERVICE_KEY']);
-const supaStatus = () => ({ url: !!SB, publishable: !!SB_ANON, secret: !!SB_SVC, dev: DEV, seen: Object.keys(env).filter(k => /supa/i.test(k)).sort() });
+const SB = (env.SUPABASE_URL || '').replace(/\/$/, '');
+const SB_ANON = env.SUPABASE_PUBLISHABLE_KEY || env.SUPABASE_ANON_KEY || '';
+const SB_SVC = env.SUPABASE_SECRET_KEY || env.SUPABASE_SERVICE_KEY || '';
 const DEV = env.DEV_MODE === '1';
 const ORIGINS = (env.ALLOWED_ORIGINS || '*').split(',').map(s => s.trim()).filter(Boolean);
 
@@ -231,12 +226,12 @@ const server = http.createServer(async (req, res) => {
       const html = `<!doctype html><html lang="sw"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Zuri Gateway</title><style>body{font-family:system-ui,sans-serif;background:#05060f;color:#e2e8f0;max-width:560px;margin:0 auto;padding:28px 18px;line-height:1.6}h1{font-size:1.4rem}code{background:#14183f;padding:2px 6px;border-radius:6px}a{color:#fb7aa8}li{margin:6px 0}.box{background:#101435;border:1px solid #2a2f6b;border-radius:14px;padding:14px 16px;margin:14px 0}</style></head><body>
 <h1>✅ Zuri Gateway iko hewani</h1>
 <div class="box"><b>Hii ni seva (API) ya Zuri, si tovuti.</b><br>Huwezi kuona kurasa za app hapa. Tovuti ya Zuri iko mahali ulipoiweka (mfano Vercel), na inaongea na seva hii kwa nyuma.</div>
-<ul>${row(providers.length > 0, 'AI zilizowekwa: ' + providers.length)}${row(useDB(), useDB() ? 'Supabase imewekwa' : 'Supabase haijakamilika:')}${useDB() ? '' : (() => { const q = supaStatus(); return '<ul>' + row(q.url, 'SUPABASE_URL ' + (q.url ? 'ipo' : 'HAIPO')) + row(q.publishable, 'SUPABASE_PUBLISHABLE_KEY ' + (q.publishable ? 'ipo' : 'HAIPO')) + row(q.secret, 'SUPABASE_SECRET_KEY ' + (q.secret ? 'ipo' : 'HAIPO')) + (q.dev ? row(false, 'DEV_MODE imewashwa: iondoe kwenye Render (inazima Supabase)') : '') + '</ul>' + (q.seen.length ? '<p style="font-size:.85rem;color:#94a3b8">Majina ya Supabase niliyoyaona kwenye Render: ' + q.seen.map(esc).join(', ') + '. Hakikisha yanalingana kabisa na yaliyo juu (herufi kubwa, bila nafasi).</p>' : '<p style="font-size:.85rem;color:#94a3b8">Sijaona kigezo chochote chenye jina la Supabase kwenye Render.</p>'); })()}${row(!ORIGINS.includes('*'), ORIGINS.includes('*') ? 'ALLOWED_ORIGINS ni * (weka anwani ya tovuti yako)' : 'ALLOWED_ORIGINS imewekwa')}</ul>
+<ul>${row(providers.length > 0, 'AI zilizowekwa: ' + providers.length)}${row(useDB(), useDB() ? 'Supabase imewekwa' : 'Supabase haijawekwa (SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, SUPABASE_SECRET_KEY)')}${row(!ORIGINS.includes('*'), ORIGINS.includes('*') ? 'ALLOWED_ORIGINS ni * (weka anwani ya tovuti yako)' : 'ALLOWED_ORIGINS imewekwa')}</ul>
 <p>Ukaguzi kamili: <a href="/health?deep=1">/health?deep=1</a></p>${env.SUPPORT_EMAIL ? '<p>Msaada: ' + esc(env.SUPPORT_EMAIL) + '</p>' : ''}</body></html>`;
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); return res.end(html);
     }
     if (url === '/health') {
-      const h = { ok: true, ai: providers.length, stt: !!(providers.find(p => p.id === 'groq') || env.GROQ_API_KEY), tts: !!(env.OPENAI_API_KEY || env.GEMINI_API_KEY || (env.ELEVENLABS_API_KEY && env.ELEVENLABS_VOICE_ID)), db: useDB(), supa: (({ url, publishable, secret }) => ({ url, publishable, secret }))(supaStatus()), dev: DEV, origins: ORIGINS.includes('*') ? 'wazi (*)' : 'imezuiwa', limits: { chat: DAILY, stt: STT_DAILY, tts: TTS_DAILY }, version: 'v12' };
+      const h = { ok: true, ai: providers.length, stt: !!(providers.find(p => p.id === 'groq') || env.GROQ_API_KEY), tts: !!(env.OPENAI_API_KEY || env.GEMINI_API_KEY || (env.ELEVENLABS_API_KEY && env.ELEVENLABS_VOICE_ID)), db: useDB(), dev: DEV, origins: ORIGINS.includes('*') ? 'wazi (*)' : 'imezuiwa', limits: { chat: DAILY, stt: STT_DAILY, tts: TTS_DAILY }, version: 'v11' };
       if ((req.url || '').includes('deep=1')) Object.assign(h, await selfCheck());
       return json(res, 200, h);
     }
