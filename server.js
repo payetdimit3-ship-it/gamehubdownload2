@@ -22,12 +22,7 @@ const CATALOG = [
   ['gemini', 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', 'GEMINI', 'gemini-2.5-flash'],
   ['openrouter', 'https://openrouter.ai/api/v1/chat/completions', 'OPENROUTER', 'openrouter/auto'],
   ['deepseek', 'https://api.deepseek.com/chat/completions', 'DEEPSEEK', 'deepseek-chat'],
-  ['openai', 'https://api.openai.com/v1/chat/completions', 'OPENAI', 'gpt-4o-mini'],
-  ['mistral', 'https://api.mistral.ai/v1/chat/completions', 'MISTRAL', 'mistral-small-latest'],
-  ['nvidia', 'https://integrate.api.nvidia.com/v1/chat/completions', 'NVIDIA', 'meta/llama-3.3-70b-instruct'],
-  ['sambanova', 'https://api.sambanova.ai/v1/chat/completions', 'SAMBANOVA', 'Meta-Llama-3.3-70B-Instruct'],
-  ['together', 'https://api.together.xyz/v1/chat/completions', 'TOGETHER', 'meta-llama/Llama-3.3-70B-Instruct-Turbo'],
-  ['xai', 'https://api.x.ai/v1/chat/completions', 'XAI', 'grok-3-mini']
+  ['openai', 'https://api.openai.com/v1/chat/completions', 'OPENAI', 'gpt-4o-mini']
 ];
 let providers = CATALOG.map(([id, url, P, model]) => ({ id, url: env[P + '_URL'] || url, key: env[P + '_API_KEY'] || '', model: env[P + '_MODEL'] || model })).filter(p => p.key);
 if (env.PROVIDER_ORDER) {
@@ -158,14 +153,10 @@ function wavFromPcm(pcm, rate) {
 async function tts(req, res, user) {
   let b; try { b = JSON.parse((await readBody(req, 20000)).toString() || '{}'); } catch (_) { return json(res, 400, { error: 'Ombi si sahihi' }); }
   const text = String(b.text || '').trim().slice(0, 500); if (!text) return json(res, 400, { error: 'Hakuna maandishi' });
-  const oa = env.OPENAI_API_KEY, gm = env.GEMINI_API_KEY, el = env.ELEVENLABS_API_KEY, elv = env.ELEVENLABS_VOICE_ID;
-  if (!oa && !gm && !(el && elv)) return json(res, 503, { error: 'Sauti haijawekwa kwenye seva' });
+  const oa = env.OPENAI_API_KEY, gm = env.GEMINI_API_KEY;
+  if (!oa && !gm) return json(res, 503, { error: 'Sauti haijawekwa kwenye seva' });
   const n = await bump(user.id, 'tts', TTS_DAILY); if (n === null) return json(res, 429, { error: 'limit', limit: TTS_DAILY });
   try {
-    if (el && elv) {
-      const r = await fetch((env.ELEVENLABS_URL || 'https://api.elevenlabs.io/v1/text-to-speech/') + encodeURIComponent(elv), { method: 'POST', headers: { 'Content-Type': 'application/json', 'xi-api-key': el }, body: JSON.stringify({ text, model_id: env.ELEVENLABS_MODEL || 'eleven_multilingual_v2', voice_settings: { stability: 0.45, similarity_boost: 0.82 } }) });
-      if (r.ok) { const buf = Buffer.from(await r.arrayBuffer()); res.writeHead(200, { 'Content-Type': 'audio/mpeg', 'Cache-Control': 'no-store' }); return res.end(buf); }
-    }
     if (oa) {
       const r = await fetch(env.OPENAI_TTS_URL || 'https://api.openai.com/v1/audio/speech', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + oa }, body: JSON.stringify({ model: env.TTS_MODEL || 'tts-1', voice: env.TTS_VOICE || 'nova', input: text }) });
       if (r.ok) { const buf = Buffer.from(await r.arrayBuffer()); res.writeHead(200, { 'Content-Type': 'audio/mpeg', 'Cache-Control': 'no-store' }); return res.end(buf); }
@@ -198,43 +189,14 @@ async function deleteAccount(req, res, user) {
   } catch (_) { json(res, 500, { error: 'Imeshindwa kufuta akaunti. Wasiliana nasi.' }); }
 }
 
-let checkCache = { at: 0, v: null };
-async function selfCheck() {
-  if (checkCache.v && Date.now() - checkCache.at < 30000) return checkCache.v;
-  const out = { supabase: 'ok', schema: 'ok' };
-  if (!SB || !SB_ANON || !SB_SVC) { out.supabase = 'haijawekwa (SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, SUPABASE_SECRET_KEY)'; out.schema = 'haijakaguliwa'; }
-  else {
-    try { const r = await fetch(SB + '/auth/v1/settings', { headers: { apikey: SB_ANON } }); if (!r.ok) out.supabase = 'imekataa (angalia SUPABASE_URL na publishable key) [' + r.status + ']'; }
-    catch (_) { out.supabase = 'haifikiki (angalia SUPABASE_URL)'; }
-    try {
-      const r = await fetch(SB + '/rest/v1/rpc/zuri_unbump', { method: 'POST', headers: sbH(), body: JSON.stringify({ p_user: '00000000-0000-0000-0000-000000000000', p_day: today(), p_kind: 'chat' }) });
-      out.schema = r.ok ? 'ok' : r.status === 404 ? 'schema.sql haijaendeshwa kwenye Supabase' : (r.status === 401 || r.status === 403) ? 'secret key si sahihi' : 'hitilafu [' + r.status + ']';
-    } catch (_) { out.schema = 'haikuweza kukaguliwa'; }
-  }
-  checkCache = { at: Date.now(), v: out }; return out;
-}
-const server = http.createServer(async (req, res) => {
+http.createServer(async (req, res) => {
   cors(req, res);
   if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
   const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
   if (limited(ip)) return json(res, 429, { error: 'Maombi mengi mno. Subiri dakika moja.' });
   const url = (req.url || '/').split('?')[0];
   try {
-    if (url === '/' && req.method === 'GET') {
-      const esc = t => String(t || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-      const row = (ok, t) => `<li>${ok ? '✅' : '⚠️'} ${t}</li>`;
-      const html = `<!doctype html><html lang="sw"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Zuri Gateway</title><style>body{font-family:system-ui,sans-serif;background:#05060f;color:#e2e8f0;max-width:560px;margin:0 auto;padding:28px 18px;line-height:1.6}h1{font-size:1.4rem}code{background:#14183f;padding:2px 6px;border-radius:6px}a{color:#fb7aa8}li{margin:6px 0}.box{background:#101435;border:1px solid #2a2f6b;border-radius:14px;padding:14px 16px;margin:14px 0}</style></head><body>
-<h1>✅ Zuri Gateway iko hewani</h1>
-<div class="box"><b>Hii ni seva (API) ya Zuri, si tovuti.</b><br>Huwezi kuona kurasa za app hapa. Tovuti ya Zuri iko mahali ulipoiweka (mfano Vercel), na inaongea na seva hii kwa nyuma.</div>
-<ul>${row(providers.length > 0, 'AI zilizowekwa: ' + providers.length)}${row(useDB(), useDB() ? 'Supabase imewekwa' : 'Supabase haijawekwa (SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, SUPABASE_SECRET_KEY)')}${row(!ORIGINS.includes('*'), ORIGINS.includes('*') ? 'ALLOWED_ORIGINS ni * (weka anwani ya tovuti yako)' : 'ALLOWED_ORIGINS imewekwa')}</ul>
-<p>Ukaguzi kamili: <a href="/health?deep=1">/health?deep=1</a></p>${env.SUPPORT_EMAIL ? '<p>Msaada: ' + esc(env.SUPPORT_EMAIL) + '</p>' : ''}</body></html>`;
-      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); return res.end(html);
-    }
-    if (url === '/health') {
-      const h = { ok: true, ai: providers.length, stt: !!(providers.find(p => p.id === 'groq') || env.GROQ_API_KEY), tts: !!(env.OPENAI_API_KEY || env.GEMINI_API_KEY || (env.ELEVENLABS_API_KEY && env.ELEVENLABS_VOICE_ID)), db: useDB(), dev: DEV, origins: ORIGINS.includes('*') ? 'wazi (*)' : 'imezuiwa', limits: { chat: DAILY, stt: STT_DAILY, tts: TTS_DAILY }, version: 'v11' };
-      if ((req.url || '').includes('deep=1')) Object.assign(h, await selfCheck());
-      return json(res, 200, h);
-    }
+    if (url === '/health') return json(res, 200, { ok: true, providers: providers.map(p => p.id), db: useDB(), dev: DEV });
     if (url === '/api/report' && req.method === 'POST') return report(req, res, await authUser(req));
     if (url.startsWith('/api/')) {
       const user = await authUser(req);
@@ -247,16 +209,4 @@ const server = http.createServer(async (req, res) => {
     }
     json(res, 404, { error: 'Haipo' });
   } catch (e) { json(res, 500, { error: 'Hitilafu ya seva' }); }
-});
-server.listen(PORT, async () => {
-  console.log(`Zuri Gateway iko hewani kwenye port ${PORT} • AI: ${providers.map(p => p.id).join(', ') || 'hakuna'} • DB: ${useDB() ? 'Supabase' : 'kumbukumbu (majaribio)'}`);
-  const warn = [];
-  if (!providers.length) warn.push('Hakuna API key ya AI. Weka angalau GROQ_API_KEY.');
-  if (!useDB()) warn.push('Supabase haijaunganishwa: watumiaji hawawezi kuingia. Weka SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, SUPABASE_SECRET_KEY.');
-  if (ORIGINS.includes('*') && !DEV) warn.push('ALLOWED_ORIGINS ni * (wazi kwa kila tovuti). Weka anwani ya tovuti yako.');
-  if (DEV && env.RENDER) warn.push('DEV_MODE imewashwa kwenye Render. Iondoe!');
-  warn.forEach(w => console.warn('ONYO:', w));
-  if (useDB()) { const c = await selfCheck(); console.log('Supabase:', c.supabase, '| schema:', c.schema); }
-});
-if (env.KEEP_AWAKE === '1' && env.RENDER_EXTERNAL_URL) setInterval(() => fetch(env.RENDER_EXTERNAL_URL + '/health').catch(() => {}), 10 * 60 * 1000).unref();
-process.on('SIGTERM', () => { server.close(() => process.exit(0)); setTimeout(() => process.exit(0), 5000).unref(); });
+}).listen(PORT, () => console.log(`Zuri Gateway iko hewani kwenye port ${PORT} • AI: ${providers.map(p => p.id).join(', ') || 'hakuna'} • DB: ${useDB() ? 'Supabase' : 'kumbukumbu (majaribio)'}`));
