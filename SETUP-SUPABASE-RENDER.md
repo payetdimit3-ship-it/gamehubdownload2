@@ -2,6 +2,21 @@
 
 Majina ya menyu kwenye Supabase na Render yanaweza kubadilika kidogo; mantiki inabaki ile ile.
 
+
+## NJIA YA HARAKA (inapendekezwa)
+
+Mradi huu tayari una Supabase URL na publishable key yako ndani ya `render.yaml` na `RENDER-ENV-PASTE.txt`.
+
+1. **Supabase → SQL Editor:** bandika `schema.sql` → Run (mara moja).
+2. **Supabase → Authentication → URL Configuration:** weka **Site URL** = anwani ya tovuti yako.
+3. **Supabase → Project Settings → API Keys:** nakili **Secret key** (`sb_secret_...`).
+4. **GitHub:** weka mafaili ya folda ya seva kwenye repo yako (`server.js`, `package.json`, `render.yaml`, `schema.sql`, `.env.example`, `.gitignore`). **Usipakie `RENDER-ENV-PASTE.txt` ikiwa na keys.**
+5. **Render → New + → Blueprint →** chagua repo. Render itasoma `render.yaml` na kukuuliza thamani za siri. Au tumia **New + → Web Service** kisha **Environment → Add from .env** na ubandike yaliyomo ya `RENDER-ENV-PASTE.txt` (ukiwa umeshajaza keys zako).
+6. Subiri hadi **Live**, kisha fungua `https://JINA.onrender.com/health?deep=1`. Unapaswa kuona `"supabase":"ok"` na `"schema":"ok"`. Hitilafu ikitokea, ujumbe unasema tatizo ni lipi (URL, secret key, au schema.sql haijaendeshwa).
+7. Nakili anwani ya Render, weka kwenye `API_BASE` ya `config.js`, upload tovuti, kisha fungua **Akaunti → Ukaguzi wa seva → Kagua sasa**. Kila mstari ukiwa ✅, umemaliza.
+
+Sehemu A hadi E hapa chini ni maelezo ya kina ya hatua hizo hizo.
+
 ## SEHEMU A — SUPABASE (akaunti za watumiaji na kikomo cha kila siku)
 
 1. Fungua **supabase.com** → **Start your project** → ingia kwa GitHub au barua pepe.
@@ -38,7 +53,8 @@ Majina ya menyu kwenye Supabase na Render yanaweza kubadilika kidogo; mantiki in
 |---|---|
 | `GROQ_API_KEY` | key yako ya Groq (inapendekezwa: pia inasikia sauti) |
 | `OPENAI_API_KEY` au `GEMINI_API_KEY` | ili watumiaji wasio na key wasikie sauti ya Zuri (mpya) |
-| `CEREBRAS_API_KEY` ... | (hiari) AI za ziada, zinatumika kama mbadala |
+| `CEREBRAS_API_KEY`, `MISTRAL_API_KEY`, `OPENROUTER_API_KEY`, `DEEPSEEK_API_KEY` ... | (hiari) AI za ziada, zinatumika kama mbadala |
+| `ELEVENLABS_API_KEY` + `ELEVENLABS_VOICE_ID` | (hiari) sauti bora ya Zuri; ikiwekwa ndiyo ya kwanza |
 | `SUPABASE_URL` | Project URL |
 | `SUPABASE_PUBLISHABLE_KEY` | sb_publishable_... |
 | `SUPABASE_SECRET_KEY` | sb_secret_... |
@@ -84,3 +100,17 @@ Majina ya menyu kwenye Supabase na Render yanaweza kubadilika kidogo; mantiki in
 ## Gharama na usalama
 - Gharama zako za AI = ujumbe wa kila mtumiaji × idadi ya watumiaji. Anza na kikomo kidogo na uongeze polepole.
 - Kikomo kinahesabiwa kwa akaunti. Acha **Confirm email** iwashwe ili kupunguza akaunti bandia.
+
+## HIARI: Ingia na Google
+
+Callback URL ya mradi wako ni: `https://vpngcncznjrbqqnmdpfr.supabase.co/auth/v1/callback`
+
+1. **Google Cloud Console** → mradi (au tengeneza mpya) → **APIs & Services → OAuth consent screen**: jaza jina la app na barua pepe. Kama hali ni "Testing", ni watumiaji uliowaongeza tu wanaweza kuingia; ili kila mtu aingie, hamisha kuwa **In production**.
+2. **Credentials → Create credentials → OAuth client ID → Web application**. Kwenye **Authorized redirect URIs** bandika callback URL ya hapo juu.
+3. Nakili **Client ID** na **Client secret**.
+4. **Supabase → Authentication → Sign In / Providers → Google**: washa, bandika Client ID na Secret, **Save**.
+5. **Supabase → Authentication → URL Configuration → Redirect URLs**: ongeza `https://gamehubdownload2.vercel.app/account.html` (na Site URL ya tovuti yako).
+6. Kwenye `config.js` ya tovuti weka `GOOGLE_LOGIN: true`, upload.
+7. Fungua Akaunti: kitufe cha **Ingia na Google** kitaonekana. Jaribu kwa akaunti yako ya Google.
+
+Kumbuka: nimejaribu upande wa app kwa kuiga majibu ya Supabase, si kwa Google halisi. Jaribu mwenyewe kabla ya kuchapisha.

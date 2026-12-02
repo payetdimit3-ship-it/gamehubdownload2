@@ -98,3 +98,40 @@ main>section{animation:popIn .4s ease-out both}
   -webkit-background-clip:text;background-clip:text;color:transparent;
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== v6: kichwa cha ukurasa, menyu ya chini, vipengele vya pamoja ===== */
+.page-hero{display:flex;align-items:center;gap:14px;margin:2px 2px 18px}
+.page-hero .ph-ic{flex:none;width:50px;height:50px;border-radius:17px;display:grid;place-items:center;font-size:20px;color:#fff;background:linear-gradient(135deg,#fb4f8a,#8b5cf6);box-shadow:0 12px 30px -10px rgba(251,79,138,.65)}
+.page-hero h1{font-size:1.55rem;font-weight:800;line-height:1.15;background:linear-gradient(90deg,#fff,#e9d5ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.page-hero p{font-size:.8rem;color:#94a3b8;margin-top:3px}
+#bottom-nav{position:fixed;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:60;display:none;justify-content:space-around;padding:8px 6px;border-radius:22px;background:rgba(12,14,38,.88);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.1);box-shadow:0 14px 40px -12px rgba(0,0,0,.7)}
+#bottom-nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0;border-radius:16px;font-size:10px;font-weight:700;color:#94a3b8;text-decoration:none;transition:.2s}
+#bottom-nav a i{font-size:17px}
+#bottom-nav a.on{color:#fff;background:linear-gradient(135deg,rgba(251,79,138,.85),rgba(139,92,246,.85));box-shadow:0 8px 20px -8px rgba(251,79,138,.8)}
+@media (max-width:767px){#bottom-nav{display:flex}body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}header nav[aria-label="Urambazaji wa Zuri"]{display:none}}
+#more-sheet{position:fixed;inset:0;z-index:70;display:none}
+#more-sheet.on{display:block}
+#more-sheet .ms-bg{position:absolute;inset:0;background:rgba(2,3,12,.65);backdrop-filter:blur(3px)}
+#more-sheet .ms-card{position:absolute;left:0;right:0;bottom:0;padding:10px 14px calc(18px + env(safe-area-inset-bottom,0px));border-radius:26px 26px 0 0;background:linear-gradient(180deg,#14183f,#0a0c24);border-top:1px solid rgba(255,255,255,.12);animation:popIn .25s ease-out}
+#more-sheet .ms-grab{width:42px;height:4px;border-radius:9px;background:rgba(255,255,255,.25);margin:4px auto 10px}
+#more-sheet a{display:flex;align-items:center;gap:14px;padding:14px 10px;border-radius:14px;color:#e2e8f0;font-weight:600;font-size:15px;text-decoration:none}
+#more-sheet a:hover{background:rgba(139,92,246,.18)}
+#more-sheet a i{width:22px;text-align:center;color:#fb7aa8}
+.zbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;border-radius:14px;font-weight:700;font-size:13px;color:#fff;background:linear-gradient(135deg,#fb4f8a,#8b5cf6);border:0;cursor:pointer;text-decoration:none}
+.zbtn.alt{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}
+.zbtn.ok{background:linear-gradient(135deg,#10b981,#06b6d4)}
+.zbtn.danger{background:linear-gradient(135deg,#e11d48,#be123c)}
+.zfield{width:100%;padding:11px 14px;border-radius:14px;font-size:14px;color:#f8fafc;border:1px solid rgba(139,92,246,.3)}
+.zlabel{display:block;margin:12px 0 5px;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#94a3b8}
+.zchip{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:9999px;font-size:10px;font-weight:700;background:rgba(255,255,255,.08);color:#cbd5e1}
+.zchip.free{background:rgba(16,185,129,.18);color:#6ee7b7}
+.zchip.paid{background:rgba(251,191,36,.16);color:#fcd34d}
+.zrow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07)}
+.zmeter{height:9px;border-radius:9999px;background:rgba(255,255,255,.1);overflow:hidden}
+.zmeter>i{display:block;height:100%;border-radius:9999px;background:linear-gradient(90deg,#10b981,#06b6d4);transition:width .5s}
+.zprose h2{font-size:1.05rem;font-weight:800;color:#fff;margin:22px 0 6px}
+.zprose p,.zprose li{font-size:.9rem;line-height:1.7;color:#cbd5e1}
+.zprose ul{list-style:disc;padding-left:22px}
+
+/* Inahakikisha vipengele vilivyofichwa vinabaki vimefichwa hata Tailwind ikichelewa kupakia au ukiwa nje ya mtandao */
+.hidden{display:none!important}

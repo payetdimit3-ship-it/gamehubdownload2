@@ -1,3 +1,4 @@
+if (typeof tailwind === 'undefined') { window.tailwind = {}; }
 tailwind.config = {
       darkMode: 'class',
       theme: {

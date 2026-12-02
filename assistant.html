@@ -166,6 +166,9 @@ main>section{animation:popIn .4s ease-out both}
 .zprose h2{font-size:1.05rem;font-weight:800;color:#fff;margin:22px 0 6px}
 .zprose p,.zprose li{font-size:.9rem;line-height:1.7;color:#cbd5e1}
 .zprose ul{list-style:disc;padding-left:22px}
+
+/* Inahakikisha vipengele vilivyofichwa vinabaki vimefichwa hata Tailwind ikichelewa kupakia au ukiwa nje ya mtandao */
+.hidden{display:none!important}
 </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-rose-500/30 selection:text-rose-200">
@@ -2430,6 +2433,15 @@ ${know}`;
         try { this.save(await this.call('/auth/v1/token?grant_type=refresh_token', { refresh_token: s.refresh })); return this.s.access; } catch (_) { this.put(null); return null; }
       },
       signOut() { this.put(null); },
+      oauthUrl(provider) { const base = location.href.replace(/[#?].*$/, '').replace(/[^/]*$/, ''); return ZCFG.SUPABASE_URL.replace(/\/$/, '') + '/auth/v1/authorize?provider=' + encodeURIComponent(provider) + '&redirect_to=' + encodeURIComponent(base + 'account.html'); },
+      async consumeHash() {
+        const h = location.hash.replace(/^#/, ''); if (!h || !/access_token=|error=/.test(h)) return null;
+        const q = new URLSearchParams(h); history.replaceState(null, '', location.pathname + location.search);
+        if (q.get('error')) return { error: q.get('error_description') || q.get('error') };
+        const access = q.get('access_token'); if (!access) return null; let email = '';
+        try { const r = await fetch(ZCFG.SUPABASE_URL.replace(/\/$/, '') + '/auth/v1/user', { headers: { apikey: zKey(), Authorization: 'Bearer ' + access } }); if (r.ok) email = (await r.json()).email || ''; } catch (_) {}
+        this.put({ access, refresh: q.get('refresh_token') || '', exp: Date.now() + (Number(q.get('expires_in')) || 3600) * 1000 - 60000, email }); return { ok: true };
+      },
       async api(path, opt = {}) {
         const t = await this.token(); if (!t) throw new Error('Ingia kwenye akaunti kwanza.');
         return fetch(ZCFG.API_BASE.replace(/\/$/, '') + path, { ...opt, headers: { ...(opt.headers || {}), Authorization: 'Bearer ' + t } });
@@ -2518,9 +2530,22 @@ ${know}`;
       sheet.querySelector('.ms-bg').onclick = close;
       sheet.querySelector('[data-install]').onclick = e => { e.preventDefault(); close(); zInstall(); };
     }
+    function zStartRender() {
+      const box = document.querySelector('#start-list'); if (!box) return;
+      const k = state.keys || {}, a = zAsst();
+      const hasKey = PROVIDERS.some(p => (k[p] || '').trim()) || zCustomList().length > 0 || (zauth.enabled() && !!zauth.s);
+      const voiceOk = ['openai', 'gemini'].some(p => (k[p] || '').trim()) || !!(state.settings.elevenKey && state.settings.elevenVoiceId) || (zauth.enabled() && !!zauth.s) || !!(window.speechSynthesis && speechSynthesis.getVoices().some(v => /^sw/i.test(v.lang)));
+      const steps = [[hasKey, 'Weka AI yako au ingia kwenye Akaunti', zauth.enabled() ? 'account.html' : 'ai-hub.html'], [zSocialList().length > 0, 'Weka social media zako', 'social.html'], [!!a.boss && ZKB.items.length > 0, 'Mpe msaidizi jina lako na historia yako', 'assistant.html'], [voiceOk, 'Hakikisha Zuri anaweza kuongea (jaribu sauti hapa chini)', '#voice-diag']];
+      const done = steps.filter(s => s[0]).length;
+      box.innerHTML = steps.map(([ok, t, h]) => `<li>${ok ? '✅' : '⚪'} <a class="underline" href="${h}">${t}</a></li>`).join('');
+      const c = document.querySelector('#start-count'), m = document.querySelector('#start-meter'), card = document.querySelector('#start-card');
+      if (c) c.textContent = done + ' / ' + steps.length; if (m) m.style.width = Math.round(done / steps.length * 100) + '%'; if (card) card.classList.toggle('hidden', done === steps.length);
+    }
+    window.addEventListener('online', () => toast('Mtandao umerudi.', 'success'));
+    window.addEventListener('DOMContentLoaded', () => { setTimeout(zStartRender, 900); if (window.speechSynthesis) speechSynthesis.addEventListener('voiceschanged', zStartRender); });
     window.addEventListener('DOMContentLoaded', () => {
       zInjectChrome();
-      if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
+      if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').then(reg => { reg.addEventListener('updatefound', () => { const w = reg.installing; if (w) w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) toast('Toleo jipya la Zuri limepatikana. Funga app kisha ufungue tena.', 'info'); }); }); }).catch(() => {});
     });
 
     window.addEventListener('DOMContentLoaded', init);
@@ -2655,5 +2680,5 @@ ${know}`;
   });
 })();
 </script>
-<div style="text-align:center;font-size:11px;color:#8b93c7;padding:14px 0 22px">Zuri Studio v9 — LIFEISGAMETZ</div></body>
+<div style="text-align:center;font-size:11px;color:#8b93c7;padding:14px 0 22px">Zuri Studio v12 — LIFEISGAMETZ</div></body>
 </html>
